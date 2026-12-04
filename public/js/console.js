@@ -120,6 +120,7 @@
         $('body').value = current.body ?? '';
         $('body-examples').innerHTML = chips(current.bodyExamples, 'body');
         $('response').hidden = true;
+        $('placeholder').hidden = false;
     };
 
     const send = async (event) => {
@@ -148,7 +149,7 @@
             $('status').className = `status ${res.ok ? 'ok' : 'err'}`;
             $('elapsed').textContent = `${Math.round(performance.now() - started)} ms`;
             $('url').textContent = `${current.method} ${url}`;
-            $('headers').innerHTML = ['content-type', 'x-payload-sha256', 'x-audit-entry']
+            $('headers').innerHTML = ['x-payload-sha256', 'x-audit-entry']
                 .filter((h) => res.headers.has(h))
                 .map((h) => `<dt>${h}</dt><dd>${esc(res.headers.get(h))}</dd>`).join('');
             $('json').innerHTML = highlight(pretty);
@@ -161,6 +162,9 @@
         } finally {
             $('send').disabled = false;
             $('response').hidden = false;
+            $('placeholder').hidden = true;
+            // On a phone the response is below the form, so bring it into view.
+            if (matchMedia('(max-width: 1150px)').matches) $('response').scrollIntoView({ behavior: 'smooth' });
         }
     };
 
@@ -178,4 +182,14 @@
         $(chip.dataset.target).value = chip.dataset.target === 'body' ? cdscoBody(chip.dataset.value) : chip.dataset.value;
     });
     select(1);
+
+    // Two views instead of one long page: #overview and #console.
+    const show = () => {
+        const view = location.hash === '#console' ? 'console' : 'overview';
+        document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== `view-${view}`; });
+        document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-current', t.hash === `#${view}`));
+        window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', show);
+    show();
 }

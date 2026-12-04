@@ -16,16 +16,18 @@
         <span>FHIR R4 facade · CHAKRA</span>
     </div>
     <nav>
-        <a href="#console">Console</a>
+        <a href="#overview" class="tab">Overview</a>
+        <a href="#console" class="tab">Try the API</a>
         <a href="{{ route('docs.swagger') }}">OpenAPI</a>
         <a href="{{ route('docs.spec') }}">openapi.yaml</a>
     </nav>
 </header>
 
+<main id="view-overview" class="view">
 <section class="band hero">
     <div class="headline">
         <h1>{{ $lateCount }} of {{ $saes->count() }} serious adverse events missed the {{ $window }}-hour CDSCO window</h1>
-        <p>Computed from occurred and reported timestamps in the seed data. Late or unprovable events are escalated and every regulatory export is hash-logged.</p>
+        <p>Computed from occurred and reported timestamps in the seed data. Late or unprovable events are escalated and every regulatory export is hash-logged. <a href="#console">Try the API &rarr;</a></p>
     </div>
     <dl class="figures">
         <div><dt>Trials</dt><dd>{{ $trials->count() }}</dd></div>
@@ -70,8 +72,9 @@
         </article>
     @endforeach
 </section>
+</main>
 
-<section class="band console" id="console">
+<section class="band console view" id="view-console" hidden>
     <div class="console-head">
         <h2>Try the API</h2>
         <ol class="steps">
@@ -100,6 +103,7 @@
                 <button type="submit" id="send">Send request</button>
             </form>
 
+            <p class="placeholder" id="placeholder">The response shows up here after you press <b>Send request</b>.</p>
             <div class="response" id="response" hidden>
                 <p class="summary" id="summary"></p>
                 <div class="meta">

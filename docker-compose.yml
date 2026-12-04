@@ -1,0 +1,16 @@
+services:
+  fhir-facade:
+    build: .
+    image: ctru-fhir-facade
+    ports:
+      - "8000:8000"
+    environment:
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
+    volumes:
+      # Persists the database (including the audit trail) across restarts.
+      - fhir-data:/data
+
+volumes:
+  fhir-data:

@@ -183,9 +183,9 @@
     });
     select(1);
 
-    // Two views instead of one long page: #overview and #console.
+    // Two views instead of one long page. The console opens by default.
     const show = () => {
-        const view = location.hash === '#console' ? 'console' : 'overview';
+        const view = location.hash === '#overview' ? 'overview' : 'console';
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== `view-${view}`; });
         document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-current', t.hash === `#${view}`));
         window.scrollTo(0, 0);

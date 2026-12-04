@@ -16,12 +16,12 @@
         <span>FHIR R4 facade · CHAKRA</span>
     </div>
     <nav>
-        <a href="#overview" class="tab">Overview</a>
         <a href="#console" class="tab">Try the API</a>
+        <a href="#overview" class="tab">Overview</a>
     </nav>
 </header>
 
-<main id="view-overview" class="view">
+<main id="view-overview" class="view" hidden>
 <section class="band hero">
     <div class="headline">
         <h1>{{ $lateCount }} of {{ $saes->count() }} serious adverse events missed the {{ $window }}-hour CDSCO window</h1>
@@ -72,7 +72,7 @@
 </section>
 </main>
 
-<section class="band console view" id="view-console" hidden>
+<section class="band console view" id="view-console">
     <div class="console-head">
         <h2>Try the API</h2>
         <ol class="steps">

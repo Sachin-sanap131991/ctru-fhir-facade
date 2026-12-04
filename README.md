@@ -100,7 +100,7 @@ Expected result: `Tests: 44 passed`. Tests use an in-memory database, so they ne
 | Run in the background | `docker compose up -d` |
 | See the logs | `docker compose logs -f` |
 | Check the audit hash chain | `docker compose exec fhir-facade php artisan audit:verify` |
-| Read SAE escalation alerts | `docker compose exec fhir-facade sh -c "cat storage/logs/escalation-*.log"` |
+| Read SAE escalation alerts (created by the first late or unverifiable report) | `docker compose exec fhir-facade sh -c "cat storage/logs/escalation-*.log"` |
 | Stop (data is kept) | `docker compose down` |
 | Stop and wipe all data | `docker compose down -v` |
 

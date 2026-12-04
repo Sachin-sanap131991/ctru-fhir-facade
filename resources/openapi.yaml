@@ -1,0 +1,305 @@
+openapi: 3.0.3
+info:
+  title: CTRU FHIR Facade
+  version: 1.0.0
+  description: |
+    FHIR R4 facade over the CTRU clinical trial registry, plus the CTRI and CDSCO
+    regulatory adaptors.
+
+    - All responses are `application/fhir+json`.
+    - Errors are FHIR `OperationOutcome` resources with a matching HTTP status.
+    - The two regulatory exports need an `X-Caller-Id` header and are written to the audit log.
+      The response carries `X-Payload-SHA256` (hash of the body) and `X-Audit-Entry`.
+
+    Seed ids to try: `trial-001`, `trial-002`, `ae-901`, `ae-902`.
+
+servers:
+  - url: /fhir
+
+tags:
+  - name: Read
+    description: Plain FHIR reads. Not audited.
+  - name: Regulatory
+    description: CTRI / CDSCO exports. Audited, caller id required.
+
+paths:
+  /ResearchStudy/{id}:
+    get:
+      tags: [Read]
+      summary: Read a trial as a ResearchStudy
+      parameters:
+        - $ref: '#/components/parameters/StudyId'
+      responses:
+        '200':
+          description: ResearchStudy
+          content:
+            application/fhir+json:
+              schema: { $ref: '#/components/schemas/Resource' }
+              example:
+                resourceType: ResearchStudy
+                id: trial-001
+                contained:
+                  - { resourceType: Group, id: target-enrollment, type: person, actual: false, name: Target enrollment, quantity: 450 }
+                extension:
+                  - { url: 'https://ctru.chakra.example/fhir/StructureDefinition/participating-sites-count', valueInteger: 8 }
+                identifier:
+                  - { use: official, type: { text: CTRI Registration Number }, system: 'https://ctru.chakra.example/fhir/sid/ctri-registration', value: CTRI/2026/03/089412 }
+                  - { use: secondary, type: { text: Ethics Committee Approval Number }, system: 'https://ctru.chakra.example/fhir/sid/ethics-committee-approval', value: EC/GMC-PUNE/2026/044 }
+                title: Multi-Center Phase III Evaluation of Standardized Therapeutic Adjuvant in Diabetes
+                status: active
+                phase:
+                  coding: [{ system: 'http://terminology.hl7.org/CodeSystem/research-study-phase', code: phase-3, display: Phase 3 }]
+                  text: Phase III
+                enrollment: [{ reference: '#target-enrollment' }]
+                sponsor: { display: Maharashtra State Health Research Council }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /ResearchSubject:
+    get:
+      tags: [Read]
+      summary: Search subjects of a study
+      description: Unknown study returns an empty searchset (total 0), as FHIR search does.
+      parameters:
+        - name: study
+          in: query
+          required: true
+          description: '`trial-001` or `ResearchStudy/trial-001`'
+          schema: { type: string, example: trial-002 }
+      responses:
+        '200':
+          description: Bundle (searchset) of ResearchSubject
+          content:
+            application/fhir+json:
+              schema: { $ref: '#/components/schemas/Resource' }
+              example:
+                resourceType: Bundle
+                id: 6b4d6dd0-6c57-42c8-bdae-db55062cc1b5
+                type: searchset
+                total: 1
+                link: [{ relation: self, url: 'http://localhost:8000/fhir/ResearchSubject?study=trial-002' }]
+                entry:
+                  - fullUrl: 'http://localhost:8000/fhir/ResearchSubject/SCR-MUM-0201'
+                    resource:
+                      resourceType: ResearchSubject
+                      id: SCR-MUM-0201
+                      extension:
+                        - { url: 'https://ctru.chakra.example/fhir/StructureDefinition/site-institution', valueString: 'Grant Government Medical College & JJ Hospital, Mumbai' }
+                      identifier:
+                        - { use: official, type: { text: Subject Screening Code }, system: 'https://ctru.chakra.example/fhir/sid/subject-screening-code', value: SCR-MUM-0201 }
+                      status: on-study
+                      period: { start: '2026-03-01' }
+                      study: { reference: ResearchStudy/trial-002 }
+                      individual:
+                        type: Patient
+                        identifier: { system: 'https://ctru.chakra.example/fhir/sid/subject-screening-code', value: SCR-MUM-0201 }
+                    search: { mode: match }
+        '400': { $ref: '#/components/responses/Invalid' }
+
+  /AdverseEvent/{id}:
+    get:
+      tags: [Read]
+      summary: Read an adverse event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, example: ae-901 }
+      responses:
+        '200':
+          description: AdverseEvent
+          content:
+            application/fhir+json:
+              schema: { $ref: '#/components/schemas/Resource' }
+              example:
+                resourceType: AdverseEvent
+                id: ae-901
+                actuality: actual
+                event: { text: Severe allergic reaction requiring clinical stabilization }
+                subject:
+                  type: Patient
+                  identifier: { system: 'https://ctru.chakra.example/fhir/sid/subject-screening-code', value: SCR-PUNE-0101 }
+                date: '2026-03-12T14:30:00+00:00'
+                recordedDate: '2026-03-12T20:15:00+00:00'
+                seriousness:
+                  coding: [{ system: 'http://terminology.hl7.org/CodeSystem/adverse-event-seriousness', code: SeriousIsLifeThreatening, display: Is Life-threatening }]
+                study: [{ reference: ResearchStudy/trial-001 }]
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /ResearchStudy/{id}/$export-ctri:
+    get:
+      tags: [Regulatory]
+      summary: CTRI registration bundle
+      description: |
+        Transaction Bundle (all PUT) with the ResearchStudy, one Location per site and
+        one Group per site with the enrolled count. No subject-level data.
+      parameters:
+        - $ref: '#/components/parameters/StudyId'
+        - $ref: '#/components/parameters/CallerId'
+      responses:
+        '200':
+          description: Bundle (transaction)
+          headers:
+            X-Payload-SHA256: { $ref: '#/components/headers/PayloadHash' }
+            X-Audit-Entry: { $ref: '#/components/headers/AuditEntry' }
+          content:
+            application/fhir+json:
+              schema: { $ref: '#/components/schemas/Resource' }
+              example:
+                resourceType: Bundle
+                id: 8b4fb873-faa1-4eea-af43-9b3653e90cb0
+                type: transaction
+                timestamp: '2026-12-04T09:57:16+00:00'
+                entry:
+                  - fullUrl: 'http://localhost:8000/fhir/ResearchStudy/trial-001'
+                    resource:
+                      resourceType: ResearchStudy
+                      id: trial-001
+                      status: active
+                      phase: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/research-study-phase', code: phase-3 }] }
+                      enrollment: [{ reference: '#target-enrollment' }, { reference: Group/trial-001-site-efe9640a2b46ad39 }]
+                      site: [{ reference: Location/site-efe9640a2b46ad39 }]
+                    request: { method: PUT, url: ResearchStudy/trial-001 }
+                  - fullUrl: 'http://localhost:8000/fhir/Location/site-efe9640a2b46ad39'
+                    resource: { resourceType: Location, id: site-efe9640a2b46ad39, status: active, name: 'BJ Government Medical College, Pune' }
+                    request: { method: PUT, url: Location/site-efe9640a2b46ad39 }
+                  - fullUrl: 'http://localhost:8000/fhir/Group/trial-001-site-efe9640a2b46ad39'
+                    resource:
+                      resourceType: Group
+                      id: trial-001-site-efe9640a2b46ad39
+                      type: person
+                      actual: true
+                      name: 'Enrolled at BJ Government Medical College, Pune'
+                      quantity: 2
+                      characteristic: [{ code: { text: Enrollment site }, valueReference: { reference: Location/site-efe9640a2b46ad39 }, exclude: false }]
+                    request: { method: PUT, url: Group/trial-001-site-efe9640a2b46ad39 }
+        '401': { $ref: '#/components/responses/NoCaller' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /AdverseEvent/$report-cdsco:
+    post:
+      tags: [Regulatory]
+      summary: CDSCO 24h SAE check
+      description: |
+        Recomputes reported_at - occurred_at and checks it against the 24h limit.
+        LATE_DISPATCH and UNVERIFIABLE also write an alert to `storage/logs/escalation-*.log`.
+      parameters:
+        - $ref: '#/components/parameters/CallerId'
+      requestBody:
+        required: true
+        content:
+          application/fhir+json:
+            schema: { $ref: '#/components/schemas/Resource' }
+            examples:
+              late:
+                summary: ae-902 (late)
+                value:
+                  resourceType: Parameters
+                  parameter: [{ name: adverseEvent, valueReference: { reference: AdverseEvent/ae-902 } }]
+              onTime:
+                summary: ae-901 (on time)
+                value:
+                  resourceType: Parameters
+                  parameter: [{ name: adverseEvent, valueReference: { reference: AdverseEvent/ae-901 } }]
+      responses:
+        '200':
+          description: Parameters with the verdict
+          headers:
+            X-Payload-SHA256: { $ref: '#/components/headers/PayloadHash' }
+            X-Audit-Entry: { $ref: '#/components/headers/AuditEntry' }
+          content:
+            application/fhir+json:
+              schema: { $ref: '#/components/schemas/Resource' }
+              examples:
+                late:
+                  summary: ae-902
+                  value:
+                    resourceType: Parameters
+                    parameter:
+                      - { name: compliance_status, valueCode: LATE_DISPATCH }
+                      - { name: latency_hours, valueDecimal: 51.75 }
+                      - { name: statutory_window_hours, valueInteger: 24 }
+                      - { name: escalated, valueBoolean: true }
+                      - { name: assessment, valueString: 'Reported 186300 s (51.75 h) after occurrence; statutory limit is 24 h.' }
+                      - { name: adverseEvent, resource: { resourceType: AdverseEvent, id: ae-902 } }
+                onTime:
+                  summary: ae-901
+                  value:
+                    resourceType: Parameters
+                    parameter:
+                      - { name: compliance_status, valueCode: COMPLIANT_WITHIN_24H }
+                      - { name: latency_hours, valueDecimal: 5.75 }
+                      - { name: statutory_window_hours, valueInteger: 24 }
+                      - { name: escalated, valueBoolean: false }
+                      - { name: assessment, valueString: 'Reported 20700 s (5.75 h) after occurrence; statutory limit is 24 h.' }
+                      - { name: adverseEvent, resource: { resourceType: AdverseEvent, id: ae-901 } }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/NoCaller' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  parameters:
+    StudyId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, example: trial-001 }
+    CallerId:
+      name: X-Caller-Id
+      in: header
+      required: true
+      description: Who is calling. Goes into the audit log.
+      schema: { type: string, pattern: '^[A-Za-z0-9._:@-]{1,128}$', example: reviewer@ctru }
+
+  headers:
+    PayloadHash:
+      description: SHA-256 of the response body, same value as in the audit log
+      schema: { type: string }
+    AuditEntry:
+      description: Id of the audit log entry
+      schema: { type: integer }
+
+  schemas:
+    Resource:
+      type: object
+      required: [resourceType]
+      properties:
+        resourceType: { type: string }
+      additionalProperties: true
+    OperationOutcome:
+      type: object
+      properties:
+        resourceType: { type: string, enum: [OperationOutcome] }
+        issue:
+          type: array
+          items:
+            type: object
+            properties:
+              severity: { type: string }
+              code: { type: string }
+              diagnostics: { type: string }
+
+  responses:
+    NotFound:
+      description: Unknown id
+      content:
+        application/fhir+json:
+          schema: { $ref: '#/components/schemas/OperationOutcome' }
+          example:
+            resourceType: OperationOutcome
+            issue: [{ severity: error, code: not-found, diagnostics: 'Resource not found: ResearchStudy/trial-999' }]
+    Invalid:
+      description: Bad or missing input
+      content:
+        application/fhir+json:
+          schema: { $ref: '#/components/schemas/OperationOutcome' }
+          example:
+            resourceType: OperationOutcome
+            issue: [{ severity: error, code: invalid, diagnostics: The study field is required. }]
+    NoCaller:
+      description: Missing or invalid X-Caller-Id
+      content:
+        application/fhir+json:
+          schema: { $ref: '#/components/schemas/OperationOutcome' }
+          example:
+            resourceType: OperationOutcome
+            issue: [{ severity: error, code: login, diagnostics: Regulatory exports require a valid X-Caller-Id header. }]

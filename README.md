@@ -35,12 +35,19 @@ Requirements: PHP ≥ 8.4.1 with `pdo_sqlite`, and Composer.
 ```bash
 composer setup            # install, .env, app key, SQLite file, migrate + seed
 php artisan serve         # http://localhost:8000
-php artisan test          # 42 tests
+php artisan test          # 44 tests
 composer lint             # Laravel Pint style check
 ```
 
 Seed data lives in [`database/seeders/data/crms_seed.json`](database/seeders/data/crms_seed.json).
 Reset with `php artisan migrate:fresh --seed`.
+
+### API docs (Swagger UI)
+
+Open **http://localhost:8000/docs** in a browser. You get every endpoint with examples taken from
+the seed data, and a *Try it out* button that calls the running server. The spec is a hand-written
+OpenAPI 3 file, [`resources/openapi.yaml`](resources/openapi.yaml), also served at `/docs/openapi.yaml`.
+Swagger UI loads from the unpkg CDN, so the page needs internet access.
 
 ---
 
@@ -267,7 +274,7 @@ check integrity on their side.
 
 ## 8. Tests
 
-`php artisan test` runs 42 tests (215 assertions) against an in-memory SQLite database seeded from the fixture.
+`php artisan test` runs 44 tests (221 assertions) against an in-memory SQLite database seeded from the fixture.
 
 | Required test | Where |
 |---|---|
@@ -276,7 +283,8 @@ check integrity on their side.
 | 3. Unknown study → 404 `OperationOutcome` | `tests/Feature/NotFoundTest.php` |
 
 The suite also covers the audit trail (payload hash, chain, forgery detection, blocked
-updates/deletes, missing caller → 401) and the resource shapes, in `FhirResourceTest`.
+updates/deletes, missing caller → 401), the resource shapes in `FhirResourceTest`, and the
+docs page in `ApiDocsTest`.
 
 ---
 

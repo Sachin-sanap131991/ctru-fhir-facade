@@ -18,6 +18,7 @@
     <nav>
         <a href="#overview" class="tab">Overview</a>
         <a href="#console" class="tab">Try the API</a>
+        <a href="#audit" class="tab">Audit log</a>
     </nav>
 </header>
 
@@ -117,6 +118,22 @@
                 <pre id="json"></pre>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="band console view" id="view-audit" hidden>
+    <div class="console-head">
+        <h2>Audit log</h2>
+        <p class="steps-note">Every CTRI export and CDSCO report adds one entry. Each entry holds the SHA-256 of the exported payload and the hash of the entry before it, so changing any old row breaks the chain.</p>
+    </div>
+    <p class="summary" id="chain"></p>
+    <div class="table-wrap">
+        <table class="audit">
+            <thead>
+                <tr><th>#</th><th>Time (UTC)</th><th>Caller</th><th>Action</th><th>Status</th><th>Payload SHA-256</th><th>Entry hash</th></tr>
+            </thead>
+            <tbody id="audit-rows"></tbody>
+        </table>
     </div>
 </section>
 

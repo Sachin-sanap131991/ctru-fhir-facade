@@ -52,6 +52,9 @@ Open **http://localhost:8000/docs** in a browser. The page shows:
   server. It shows the status, the `X-Payload-SHA256` and `X-Audit-Entry` headers, and the
   formatted FHIR JSON.
 
+- **Audit log**: the latest audit entries (time, caller, action, payload SHA-256, entry hash), with the
+  hash chain re-verified each time the tab opens. Same check as `php artisan audit:verify`.
+
 The overview uses the SAE clock directly, so opening the page writes nothing to the audit log.
 Fonts load from Google Fonts; without internet the page falls back to system fonts.
 

@@ -131,6 +131,14 @@ pre { max-height: max(240px, calc(100vh - 500px)); margin: 0; padding: 16px; ove
 .n { color: #ffb86b; }
 .b { color: #ff8fa3; }
 
+/* audit log */
+.steps-note { max-width: 75ch; margin: 8px 0 16px; color: var(--soft); }
+.table-wrap { max-height: max(280px, calc(100vh - 340px)); overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.audit { width: 100%; border-collapse: collapse; font-size: 14px; }
+.audit th { position: sticky; top: 0; padding: 10px 14px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .04em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.audit td { padding: 10px 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+.audit code { font-size: 13px; color: var(--navy); }
+
 .foot { color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); }
 
 @media (max-width: 1150px) {

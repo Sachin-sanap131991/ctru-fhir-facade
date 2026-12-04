@@ -21,4 +21,19 @@ final class ApiDocsTest extends FhirTestCase
 
         $this->assertDatabaseCount('audit_logs', 0);
     }
+
+    #[Test]
+    public function the_audit_tab_lists_entries_and_checks_the_chain(): void
+    {
+        $this->exportToCtri('trial-001');
+
+        $this->getJson('/docs/audit-log')
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('broken_at', null)
+            ->assertJsonPath('entries.0.action', 'ctri.export')
+            ->assertJsonPath('entries.0.caller', 'ctri-sync');
+
+        $this->assertDatabaseCount('audit_logs', 1);
+    }
 }

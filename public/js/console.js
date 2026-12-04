@@ -142,7 +142,7 @@
 
             const [tone, sentence] = data ? summarize(res, data) : ['err', 'The server did not return JSON.'];
             const audit = res.headers.get('x-audit-entry');
-            $('summary').textContent = sentence + (audit ? ` Saved to the audit log as entry #${audit}.` : '');
+            $('summary').innerHTML = esc(sentence) + (audit ? ` Saved to the audit log as <a href="#audit">entry #${esc(audit)}</a>.` : '');
             $('summary').className = `summary ${tone}`;
 
             $('status').textContent = `${res.status} ${res.statusText}`;
@@ -183,9 +183,29 @@
     });
     select(1);
 
-    // Two views instead of one long page. The overview opens by default.
+    // Audit tab: latest entries and a fresh chain check, loaded each time it opens.
+    const loadAudit = async () => {
+        const data = await (await fetch('/docs/audit-log', { headers: { Accept: 'application/json' } })).json();
+        const short = (hash) => `<code title="${esc(hash)}">${esc(hash.slice(0, 12))}…</code>`;
+
+        $('chain').className = `summary ${data.broken_at ? 'err' : 'ok'}`;
+        $('chain').textContent = data.broken_at
+            ? `Chain broken at entry #${data.broken_at}. That row or one before it was changed.`
+            : data.total
+                ? `Chain intact: all ${data.total} entries re-hashed and verified just now.`
+                : 'No entries yet. Send a CTRI export or CDSCO check from Try the API, then come back.';
+
+        $('audit-rows').innerHTML = data.entries.map((e) => `
+            <tr><td>${e.id}</td><td>${esc(e.recorded_at.replace('T', ' ').slice(0, 19))}</td><td>${esc(e.caller)}</td>
+                <td>${esc(e.action)}</td><td><span class="status ${e.response_status < 400 ? 'ok' : 'err'}">${e.response_status}</span></td>
+                <td>${short(e.payload_sha256)}</td><td>${short(e.entry_hash)}</td></tr>`).join('');
+    };
+
+    // Three views instead of one long page. The overview opens by default.
+    const views = ['overview', 'console', 'audit'];
     const show = () => {
-        const view = location.hash === '#console' ? 'console' : 'overview';
+        const view = views.find((v) => location.hash === `#${v}`) ?? 'overview';
+        if (view === 'audit') loadAudit();
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== `view-${view}`; });
         document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-current', t.hash === `#${view}`));
         window.scrollTo(0, 0);

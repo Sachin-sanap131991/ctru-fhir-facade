@@ -1,0 +1,119 @@
+:root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --brand: #0e7490;
+    --brand-dark: #0b3b4f;
+    --ok: #15803d;
+    --late: #b91c1c;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .85em;
+    background: #eef2f7;
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+/* header */
+.hero {
+    background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+    color: #fff;
+    padding: 48px 0 72px;
+}
+.eyebrow { margin: 0 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.hero h1 { margin: 0; font-size: 36px; font-weight: 700; }
+.lede { max-width: 640px; margin: 12px 0 20px; font-size: 17px; line-height: 1.5; opacity: .9; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.badges li {
+    padding: 4px 10px;
+    font-size: 12px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+}
+
+/* feature cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: -44px;
+}
+.card {
+    display: block;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    transition: border-color .15s, transform .15s;
+}
+a.card:hover { border-color: var(--brand); transform: translateY(-2px); }
+.card h2 { margin: 10px 0 6px; font-size: 16px; }
+.card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+
+.tag { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: 6px; }
+.tag.read { background: #e0f2fe; color: #075985; }
+.tag.privacy { background: #ede9fe; color: #5b21b6; }
+.tag.reg { background: #fef3c7; color: #92400e; }
+.tag.audit { background: #dcfce7; color: #166534; }
+
+/* how to */
+.howto {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0 8px;
+    padding: 20px 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.howto h3 { margin: 0 0 10px; font-size: 15px; }
+.howto ol { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.8; color: #334155; }
+.howto table { border-collapse: collapse; font-size: 14px; }
+.howto td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); }
+.howto tr:last-child td { border-bottom: 0; }
+
+.pill { padding: 2px 8px; font-size: 12px; font-weight: 600; border-radius: 999px; }
+.pill.ok { background: #dcfce7; color: var(--ok); }
+.pill.late { background: #fee2e2; color: var(--late); }
+.pill.muted { background: #f1f5f9; color: var(--muted); }
+
+@media (max-width: 760px) {
+    .howto { grid-template-columns: 1fr; }
+}
+
+.foot { padding: 24px; font-size: 13px; color: var(--muted); }
+.foot a { color: var(--brand); }
+
+/* swagger ui overrides */
+.swagger-ui { font-family: var(--font); }
+.swagger-ui .info { display: none; }
+.swagger-ui .scheme-container { background: transparent; box-shadow: none; padding: 8px 0; }
+.swagger-ui .opblock-tag { font-size: 20px; border-bottom: 1px solid var(--line); }
+.swagger-ui .opblock { border-radius: 10px; box-shadow: none; }
+.swagger-ui .opblock .opblock-summary { padding: 8px 12px; }
+.swagger-ui .opblock .opblock-summary-method { border-radius: 6px; min-width: 70px; }
+.swagger-ui .opblock .opblock-summary-path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.swagger-ui .btn.execute { background: var(--brand); border-color: var(--brand); }
+.swagger-ui .btn { border-radius: 6px; }
+.swagger-ui .wrapper { max-width: none; padding: 0; }

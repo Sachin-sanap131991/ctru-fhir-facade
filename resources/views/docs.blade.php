@@ -25,7 +25,7 @@
 <section class="band hero">
     <div class="headline">
         <h1>{{ $lateCount }} of {{ $saes->count() }} serious adverse events missed the {{ $window }}-hour CDSCO window</h1>
-        <p>Computed from occurred and reported timestamps in the seed data. Late or unprovable events are escalated and every regulatory export is hash-logged. <a href="#console">Try the API &rarr;</a></p>
+        <p>Computed from occurred and reported timestamps in the seed data. Late or unprovable events are escalated and every regulatory export is hash-logged.</p>
     </div>
     <dl class="figures">
         <div><dt>Trials</dt><dd>{{ $trials->count() }}</dd></div>
@@ -70,6 +70,10 @@
         </article>
     @endforeach
 </section>
+
+<div class="band next">
+    <a class="cta" href="#console">Try the API &rarr;</a>
+</div>
 </main>
 
 <section class="band console view" id="view-console">

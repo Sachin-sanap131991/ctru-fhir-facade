@@ -70,6 +70,9 @@ code, pre { font-family: var(--mono); }
 .studies code { color: var(--saffron); font-size: 13px; }
 .studies h2 { margin: 6px 0; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--navy); }
 .studies p { margin: 0; color: var(--soft); font-size: 14px; }
+.next { padding-top: 0; text-align: center; }
+.cta { display: inline-block; padding: 12px 28px; background: var(--saffron); border-radius: 6px; color: #fff; font-weight: 500; text-decoration: none; }
+.cta:hover { background: #d56300; }
 
 /* console */
 .console { min-height: calc(100vh - 125px); background: var(--tint); }

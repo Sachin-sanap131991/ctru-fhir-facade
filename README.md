@@ -35,7 +35,7 @@ Requirements: PHP ≥ 8.4.1 with `pdo_sqlite`, and Composer.
 ```bash
 composer setup            # install, .env, app key, SQLite file, migrate + seed
 php artisan serve         # http://localhost:8000
-php artisan test          # 43 tests
+php artisan test          # 44 tests
 composer lint             # Laravel Pint style check
 ```
 
@@ -50,8 +50,7 @@ Open **http://localhost:8000/docs** in a browser. The page shows:
   with a button to the console;
 - **Try the API**: a console where you pick an endpoint, edit the inputs and send real requests to the running
   server. It shows the status, the `X-Payload-SHA256` and `X-Audit-Entry` headers, and the
-  formatted FHIR JSON.
-
+  formatted FHIR JSON;
 - **Audit log**: the latest audit entries (time, caller, action, payload SHA-256, entry hash), with the
   hash chain re-verified each time the tab opens. Same check as `php artisan audit:verify`.
 
@@ -283,7 +282,7 @@ check integrity on their side.
 
 ## 8. Tests
 
-`php artisan test` runs 43 tests (221 assertions) against an in-memory SQLite database seeded from the fixture.
+`php artisan test` runs 44 tests (227 assertions) against an in-memory SQLite database seeded from the fixture.
 
 | Required test | Where |
 |---|---|

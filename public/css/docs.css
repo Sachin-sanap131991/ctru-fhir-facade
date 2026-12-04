@@ -77,7 +77,14 @@ code, pre { font-family: var(--mono); }
 /* console */
 .console { background: #071c31; border-top: 1px solid var(--line); }
 .console-head h2 { margin: 0; font-size: 32px; font-weight: 300; letter-spacing: -.02em; }
-.console-head p { margin: 6px 0 20px; color: var(--soft); }
+.steps { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 10px 0 22px; padding-left: 20px; color: var(--soft); }
+.steps b { color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 4px 10px; background: transparent; border: 1px solid var(--line); border-radius: 999px; color: var(--sky); font: 13px var(--mono); cursor: pointer; }
+.chip:hover { border-color: var(--sky); }
+.summary { margin: 0 0 14px; padding: 12px 14px; border-left: 3px solid; border-radius: 4px; font-size: 15px; line-height: 1.5; }
+.summary.ok { border-color: #7ee2a8; background: rgba(126, 226, 168, .08); }
+.summary.late, .summary.err { border-color: var(--pink); background: rgba(255, 92, 138, .1); }
 .console-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
 
 .endpoints { position: sticky; top: 16px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }

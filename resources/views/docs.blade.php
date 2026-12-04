@@ -6,7 +6,7 @@
     <title>CTRU FHIR Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
-    <link rel="stylesheet" href="{{ asset('css/docs.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/docs.css') }}?v={{ filemtime(public_path('css/docs.css')) }}">
 </head>
 <body>
 
@@ -74,7 +74,11 @@
 <section class="band console" id="console">
     <div class="console-head">
         <h2>Try the API</h2>
-        <p>Pick an endpoint, edit the inputs and send. Calls go to this server.</p>
+        <ol class="steps">
+            <li><b>Pick</b> an endpoint on the left.</li>
+            <li><b>Choose</b> an example id, or type your own.</li>
+            <li><b>Send</b> and read the summary above the raw FHIR JSON.</li>
+        </ol>
     </div>
 
     <div class="console-grid">
@@ -88,14 +92,16 @@
                 </div>
                 <p class="desc" id="desc"></p>
                 <div class="fields" id="fields"></div>
-                <label class="field" id="body-field" hidden>
-                    <span>Request body</span>
+                <div class="field" id="body-field" hidden>
+                    <label for="body">Request body (FHIR Parameters)</label>
+                    <span id="body-examples"></span>
                     <textarea id="body" rows="7" spellcheck="false"></textarea>
-                </label>
+                </div>
                 <button type="submit" id="send">Send request</button>
             </form>
 
             <div class="response" id="response" hidden>
+                <p class="summary" id="summary"></p>
                 <div class="meta">
                     <span class="status" id="status"></span>
                     <span id="elapsed"></span>
@@ -112,6 +118,6 @@
     Hospital MRNs, gender and birth year never leave this service; subjects are identified only by screening code.
 </footer>
 
-<script src="{{ asset('js/console.js') }}"></script>
+<script src="{{ asset('js/console.js') }}?v={{ filemtime(public_path('js/console.js')) }}"></script>
 </body>
 </html>

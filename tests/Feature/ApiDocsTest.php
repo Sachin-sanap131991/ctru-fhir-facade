@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\Yaml\Yaml;
 use Tests\FhirTestCase;
 
 final class ApiDocsTest extends FhirTestCase
@@ -21,29 +20,5 @@ final class ApiDocsTest extends FhirTestCase
             ->assertDontSee('MRN-');
 
         $this->assertDatabaseCount('audit_logs', 0);
-    }
-
-    #[Test]
-    public function swagger_ui_loads_our_spec(): void
-    {
-        $this->get('/docs/swagger')
-            ->assertOk()
-            ->assertSee("url: '/docs/openapi.yaml'", escape: false);
-    }
-
-    #[Test]
-    public function the_spec_documents_every_fhir_route(): void
-    {
-        $response = $this->get('/docs/openapi.yaml')->assertOk();
-        $spec = Yaml::parse($response->streamedContent());
-
-        $this->assertSame('3.0.3', $spec['openapi']);
-        $this->assertEqualsCanonicalizing([
-            '/ResearchStudy/{id}',
-            '/ResearchSubject',
-            '/AdverseEvent/{id}',
-            '/ResearchStudy/{id}/$export-ctri',
-            '/AdverseEvent/$report-cdsco',
-        ], array_keys($spec['paths']));
     }
 }

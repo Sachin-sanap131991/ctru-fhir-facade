@@ -18,8 +18,6 @@
     <nav>
         <a href="#overview" class="tab">Overview</a>
         <a href="#console" class="tab">Try the API</a>
-        <a href="{{ route('docs.swagger') }}">OpenAPI</a>
-        <a href="{{ route('docs.spec') }}">openapi.yaml</a>
     </nav>
 </header>
 

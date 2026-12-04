@@ -46,8 +46,9 @@ Reset with `php artisan migrate:fresh --seed`.
 
 Open **http://localhost:8000/docs** in a browser. The page shows:
 
-- **Overview** (second tab): the trials, and each SAE's reporting delay drawn against the 24-hour limit;
-- **Try the API** (opens first): a console where you pick an endpoint, edit the inputs and send real requests to the running
+- **Overview** (opens first): the trials, and each SAE's reporting delay drawn against the 24-hour limit,
+  with a button to the console;
+- **Try the API**: a console where you pick an endpoint, edit the inputs and send real requests to the running
   server. It shows the status, the `X-Payload-SHA256` and `X-Audit-Entry` headers, and the
   formatted FHIR JSON.
 

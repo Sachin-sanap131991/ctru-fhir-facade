@@ -8,13 +8,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A participant enrolled in a trial.
- *
- * Privacy (DPDP Act 2023): the row holds `hospital_patient_id`, a direct identifier
- * that must never leave the hospital. Two independent guards keep it in:
- *   1. Allow-list: external code reads subjects only through `scopeShareable()`,
- *      which selects SHAREABLE_COLUMNS, so the value is never even loaded.
- *   2. Deny-list backstop: `$hidden` drops it from any accidental toArray()/toJson().
+ * hospital_patient_id is the real MRN and must never leave the hospital (DPDP).
+ * Anything external goes through shareable(), so that column is never loaded.
+ * $hidden is just a safety net in case someone serialises the model directly.
  *
  * @property string $trial_id
  * @property string $subject_screening_code
@@ -24,12 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class TrialSubject extends Model
 {
-    /**
-     * The only columns allowed to cross the facade boundary.
-     *
-     * `gender` and `birth_year` are deliberately excluded (data minimisation):
-     * no endpoint needs them, and with a small site cohort they can re-identify.
-     */
+    // gender + birth_year left out on purpose: nothing needs them, and in a small
+    // site cohort the two together are enough to identify someone.
     public const SHAREABLE_COLUMNS = [
         'trial_id',
         'subject_screening_code',
@@ -47,8 +39,6 @@ final class TrialSubject extends Model
     protected $hidden = ['hospital_patient_id', 'gender', 'birth_year'];
 
     /**
-     * Restrict the query to columns that are safe to expose externally.
-     *
      * @param  Builder<self>  $query
      */
     public function scopeShareable(Builder $query): void

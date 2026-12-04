@@ -75,7 +75,7 @@ return [
             'replace_placeholders' => true,
         ],
 
-        // Dedicated stream for SAE statutory escalations, kept apart from app logs.
+        // SAE escalations (see WriteEscalationAlert)
         'escalation' => [
             'driver' => 'daily',
             'path' => storage_path('logs/escalation.log'),

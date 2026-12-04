@@ -7,7 +7,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Input of the $report-cdsco operation: a FHIR Parameters resource naming the event.
+ * Expects a Parameters resource:
  *
  *   {
  *     "resourceType": "Parameters",

@@ -9,20 +9,18 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Append-only, hash-chained audit trail.
+ * Append-only audit log with a hash chain.
  *
- * Every entry stores the SHA-256 of the exact bytes exported plus a hash over its
- * own fields and the previous entry's hash. Changing, removing or reordering any
- * past entry therefore breaks every hash after it, which verify() detects.
+ * entry_hash = sha256(fields + previous entry_hash), so editing or deleting any
+ * old row breaks every hash after it. firstBrokenEntry() walks the chain.
  */
 final class AuditTrail
 {
-    /** Anchor for the first entry in the chain. */
     public const GENESIS_HASH = '0000000000000000000000000000000000000000000000000000000000000000';
 
     /**
-     * Append one entry. The read-previous/insert pair runs in a transaction so
-     * two concurrent exports cannot both link to the same predecessor.
+     * Wrapped in a transaction so two exports at the same time can't both chain
+     * off the same previous entry.
      */
     public function record(string $caller, string $action, string $method, string $path, int $status, string $payload): AuditLog
     {
@@ -43,9 +41,7 @@ final class AuditTrail
     }
 
     /**
-     * Walk the chain from the start.
-     *
-     * @return int|null Id of the first entry that fails verification, or null if intact.
+     * @return int|null id of the first bad entry, null if the chain is fine
      */
     public function firstBrokenEntry(): ?int
     {
@@ -68,8 +64,7 @@ final class AuditTrail
     }
 
     /**
-     * Hash over a canonical JSON encoding: fixed key order, so the same entry
-     * always produces the same hash on any machine.
+     * Keys sorted first so the hash doesn't depend on field order.
      *
      * @param  array<string, mixed>  $fields
      */

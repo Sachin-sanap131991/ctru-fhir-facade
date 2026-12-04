@@ -10,15 +10,8 @@ use App\Fhir\References;
 use App\Models\Trial;
 
 /**
- * Assembles the CTRI registry synchronisation payload for one trial.
- *
- * Transaction Bundle contents:
- *   - ResearchStudy: title, status, phase, sponsor, CTRI and ethics approval
- *     identifiers, target enrollment, declared site count;
- *   - one Location per enrolling site;
- *   - one Group per site with the actual number of subjects enrolled there.
- *
- * Only aggregate counts leave the system; no participant-level data is included.
+ * CTRI sync bundle: the ResearchStudy + a Location and an enrolled-count Group
+ * per site. Only counts go to CTRI, no subject-level data.
  */
 final readonly class CtriRegistrationBundleBuilder
 {
@@ -48,9 +41,9 @@ final readonly class CtriRegistrationBundleBuilder
     }
 
     /**
-     * Aggregated in SQL so individual subject rows are never loaded.
+     * Counted in SQL, subject rows are never loaded.
      *
-     * @return array<string, int> Site name → enrolled subject count.
+     * @return array<string, int> site name => enrolled
      */
     private function enrollmentBySite(Trial $trial): array
     {
@@ -98,10 +91,7 @@ final readonly class CtriRegistrationBundleBuilder
         ];
     }
 
-    /**
-     * Stable id derived from the site name. Hashed because FHIR ids are capped at
-     * 64 characters and institution names are longer than that.
-     */
+    // FHIR ids max out at 64 chars and some institution names are longer, so hash it.
     private function siteId(string $siteName): string
     {
         return 'site-'.substr(hash('sha256', $siteName), 0, 16);

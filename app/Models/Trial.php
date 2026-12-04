@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A clinical trial protocol registered in the CTRU portal.
- *
  * @property string $id
  * @property string $protocol_title
  * @property string $sponsor_name

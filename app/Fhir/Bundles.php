@@ -6,18 +6,11 @@ namespace App\Fhir;
 
 use Illuminate\Support\Str;
 
-/**
- * Builders for FHIR R4 Bundle resources.
- *
- * @see https://hl7.org/fhir/R4/bundle.html
- */
 final class Bundles
 {
     public function __construct(private readonly string $baseUrl) {}
 
     /**
-     * Search result set (Bundle.type = searchset).
-     *
      * @param  list<array<string, mixed>>  $resources  Each must carry resourceType and id.
      * @return array<string, mixed>
      */
@@ -38,10 +31,7 @@ final class Bundles
     }
 
     /**
-     * Transaction (Bundle.type = transaction) where every entry is a PUT.
-     *
-     * PUT with a logical id makes the bundle idempotent: the receiving registry can
-     * replay the same sync any number of times and converge on the same state.
+     * All entries are PUT with our ids, so CTRI can replay the same sync safely.
      *
      * @param  list<array<string, mixed>>  $resources  Each must carry resourceType and id.
      * @return array<string, mixed>

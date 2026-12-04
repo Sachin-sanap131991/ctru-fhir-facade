@@ -10,11 +10,8 @@ use App\Models\AdverseEvent;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Prepares the CDSCO SAE dispatch for one adverse event.
- *
- * The latency is always computed here from the raw timestamps. The source's own
- * `statutory_clock_hours` is never trusted; if it disagrees with our figure we
- * log a data-quality warning, because one of the two systems is wrong.
+ * Builds the $report-cdsco response. Latency is always recomputed from the
+ * timestamps; statutory_clock_hours from the source is only used to flag drift.
  */
 final readonly class CdscoSaeReporter
 {
@@ -24,7 +21,7 @@ final readonly class CdscoSaeReporter
     ) {}
 
     /**
-     * @return array<string, mixed> A FHIR Parameters resource (the $report-cdsco output).
+     * @return array<string, mixed> FHIR Parameters
      */
     public function report(AdverseEvent $event): array
     {

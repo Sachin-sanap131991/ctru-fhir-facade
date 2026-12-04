@@ -7,8 +7,6 @@ namespace App\Fhir\Terminology;
 use App\Exceptions\UnmappableValueException;
 
 /**
- * Internal phase label → HL7 research-study-phase code.
- *
  * @see https://hl7.org/fhir/R4/codesystem-research-study-phase.html
  */
 enum StudyPhase: string

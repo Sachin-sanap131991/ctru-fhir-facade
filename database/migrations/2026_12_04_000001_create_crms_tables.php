@@ -6,12 +6,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Internal CRMS schema, mirroring the source system's relational layout.
- *
- * This is the hospital-side store, so it legitimately holds `hospital_patient_id`.
- * Keeping that column out of every external payload is the facade's job.
- */
+// Same shape as the CRMS seed. hospital_patient_id lives here (it's the
+// hospital-side DB) - keeping it out of API output is the facade's job.
 return new class extends Migration
 {
     public function up(): void
@@ -50,8 +46,7 @@ return new class extends Migration
             $table->text('event_description');
             $table->string('severity');
             $table->boolean('is_life_threatening')->default(false);
-            // Stored as the original ISO-8601 text so the UTC offset the site sent is
-            // never lost or silently reinterpreted before the statutory clock runs.
+            // kept as text so we never lose the offset the site sent
             $table->string('occurred_at')->nullable();
             $table->string('reported_at')->nullable();
             $table->decimal('statutory_clock_hours', 8, 2)->nullable();

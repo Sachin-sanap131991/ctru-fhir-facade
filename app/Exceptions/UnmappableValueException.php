@@ -7,10 +7,8 @@ namespace App\Exceptions;
 use RuntimeException;
 
 /**
- * Raised when an internal value has no agreed FHIR equivalent.
- *
- * We fail loudly instead of guessing: sending a wrong status or phase to a
- * regulator is worse than sending nothing.
+ * Internal value with no FHIR mapping. Better to fail than send a regulator a
+ * guessed status/phase.
  */
 final class UnmappableValueException extends RuntimeException
 {

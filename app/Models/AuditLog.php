@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
 /**
- * One entry in the append-only regulatory audit trail.
- *
  * @property int $id
  * @property string $recorded_at
  * @property string $caller
@@ -31,9 +29,7 @@ final class AuditLog extends Model
         'response_status' => 'integer',
     ];
 
-    /**
-     * Application-level guard; the database triggers are the second line.
-     */
+    // DB triggers block this too, this just fails earlier with a clearer error.
     protected static function booted(): void
     {
         $refuse = static fn () => throw new LogicException('Audit log entries are append-only.');

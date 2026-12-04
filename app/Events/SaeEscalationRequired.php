@@ -8,10 +8,8 @@ use App\Services\Cdsco\ClockAssessment;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**
- * A Serious Adverse Event breached (or cannot be shown to meet) the 24-hour clock.
- *
- * Raised as an event so alerting channels (log, email, pager) can be added as
- * listeners without touching the reporting logic.
+ * Fired for LATE_DISPATCH / UNVERIFIABLE. Kept as an event so email/SMS alerts
+ * can be hooked in later without touching the reporter.
  */
 final readonly class SaeEscalationRequired
 {

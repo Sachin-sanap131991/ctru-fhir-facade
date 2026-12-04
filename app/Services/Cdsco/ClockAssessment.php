@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Cdsco;
 
-/**
- * Result of running the SAE reporting clock on one event.
- */
 final readonly class ClockAssessment
 {
     public function __construct(
@@ -15,9 +12,7 @@ final readonly class ClockAssessment
         public ?int $latencySeconds = null,
     ) {}
 
-    /**
-     * Latency in hours, rounded for display. Decisions use $latencySeconds.
-     */
+    // display only - the actual decision is made on seconds
     public function latencyHours(): ?float
     {
         return $this->latencySeconds === null ? null : round($this->latencySeconds / 3600, 2);

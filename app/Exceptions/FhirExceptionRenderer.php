@@ -14,11 +14,8 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
- * Renders every error under /fhir as a FHIR OperationOutcome.
- *
- * FHIR clients expect an OperationOutcome body with a matching HTTP status, never
- * an HTML page or a framework-specific JSON shape. Internal details (class names,
- * stack traces) are only included when APP_DEBUG is on.
+ * Any error under /fhir comes back as an OperationOutcome instead of Laravel's
+ * default HTML/JSON. Exception messages only shown with APP_DEBUG on.
  */
 final class FhirExceptionRenderer
 {
@@ -45,9 +42,6 @@ final class FhirExceptionRenderer
         };
     }
 
-    /**
-     * HTTP status → FHIR issue-type code.
-     */
     private static function issueCode(int $status): string
     {
         return match ($status) {
@@ -58,10 +52,7 @@ final class FhirExceptionRenderer
         };
     }
 
-    /**
-     * A 404 from route-model binding carries the model class name; replace it with
-     * the requested FHIR path so internals are not disclosed.
-     */
+    // Route binding 404s mention the model class - show the FHIR path instead.
     private static function httpMessage(HttpExceptionInterface $e, Request $request): string
     {
         if ($e->getPrevious() instanceof ModelNotFoundException || $e->getMessage() === '') {

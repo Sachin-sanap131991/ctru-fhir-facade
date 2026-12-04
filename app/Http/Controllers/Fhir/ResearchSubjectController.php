@@ -15,8 +15,7 @@ final class ResearchSubjectController
     /**
      * GET /fhir/ResearchSubject?study={id}
      *
-     * Standard FHIR search semantics: an unknown study yields an empty searchset
-     * (total 0), not a 404. Only a missing or malformed parameter is an error.
+     * Unknown study = empty searchset, not 404 (normal FHIR search behaviour).
      */
     public function search(ResearchSubjectSearchRequest $request, ResearchSubjectMapper $mapper, Bundles $bundles): FhirResponse
     {

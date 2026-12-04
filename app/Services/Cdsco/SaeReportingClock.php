@@ -7,19 +7,15 @@ namespace App\Services\Cdsco;
 use App\Fhir\Instant;
 
 /**
- * The 24-hour statutory clock for Serious Adverse Events (NDCT Rules 2019).
+ * SAE 24h reporting clock (NDCT Rules 2019).
  *
- * Rules, in order:
- *   1. Non-serious events are outside the SAE clock → NOT_APPLICABLE.
- *   2. Missing timestamps, timestamps without a UTC offset, or a report dated
- *      before the event → UNVERIFIABLE. Compliance cannot be proven, so the
- *      event is escalated rather than assumed fine.
- *   3. Latency is measured in whole seconds between absolute instants, so mixed
- *      offsets (e.g. occurred in IST, reported in UTC) compare correctly.
- *   4. Latency ≤ window → COMPLIANT. Exactly 24h00m00s is compliant ("within 24
- *      hours"); one second more is LATE_DISPATCH.
+ * - non-serious: clock doesn't apply
+ * - bad/missing timestamps or report before event: UNVERIFIABLE (we can't prove
+ *   it was on time, so it gets escalated too)
+ * - otherwise compare in seconds on UTC epoch, so IST vs UTC inputs just work.
+ *   Exactly 24:00:00 counts as on time, 24:00:01 is late.
  *
- * Pure and stateless: no I/O, so every edge case is unit-testable.
+ * No I/O here on purpose, makes the edge cases easy to unit test.
  */
 final readonly class SaeReportingClock
 {

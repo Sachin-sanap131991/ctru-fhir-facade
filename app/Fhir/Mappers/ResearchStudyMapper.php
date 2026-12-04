@@ -9,14 +9,8 @@ use App\Fhir\Terminology\StudyPhase;
 use App\Fhir\Terminology\StudyStatus;
 use App\Models\Trial;
 
-/**
- * Trial protocol → FHIR R4 ResearchStudy.
- *
- * @see https://hl7.org/fhir/R4/researchstudy.html
- */
 final class ResearchStudyMapper
 {
-    /** Local id of the contained Group that carries the target enrollment. */
     private const TARGET_ENROLLMENT_ID = 'target-enrollment';
 
     /**
@@ -29,8 +23,7 @@ final class ResearchStudyMapper
         return [
             'resourceType' => 'ResearchStudy',
             'id' => $trial->id,
-            // R4 models enrollment as Reference(Group). A contained Group keeps the
-            // target figure inside this resource, so the reference never dangles.
+            // enrollment is Reference(Group) in R4 - contained so it doesn't point nowhere
             'contained' => [[
                 'resourceType' => 'Group',
                 'id' => self::TARGET_ENROLLMENT_ID,
@@ -60,8 +53,6 @@ final class ResearchStudyMapper
     }
 
     /**
-     * CTRI registration (when present) and the ethics committee approval number.
-     *
      * @return list<array<string, mixed>>
      */
     private function identifiers(Trial $trial): array

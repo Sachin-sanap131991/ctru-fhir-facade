@@ -7,14 +7,10 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Validates `?study=` for ResearchSubject search.
- *
- * Accepts the bare id ("trial-001") or the reference form ("ResearchStudy/trial-001"),
- * both of which FHIR clients send for reference search parameters.
+ * ?study= takes either "trial-001" or "ResearchStudy/trial-001".
  */
 final class ResearchSubjectSearchRequest extends FormRequest
 {
-    /** FHIR id grammar, optionally prefixed with the resource type. */
     private const STUDY_PATTERN = '/^(ResearchStudy\/)?[A-Za-z0-9\-.]{1,64}$/';
 
     /**

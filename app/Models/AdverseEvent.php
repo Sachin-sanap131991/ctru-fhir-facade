@@ -7,11 +7,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * An adverse event reported against a trial subject.
- *
- * The subject is referenced only by pseudonymous screening code, never by an
- * internal or hospital identifier. `occurred_at` / `reported_at` are kept as raw
- * ISO-8601 strings on purpose; see SaeReportingClock for how they are parsed.
+ * occurred_at / reported_at are left as raw strings on purpose (no datetime
+ * cast) so the original offset is kept - see Instant.
  *
  * @property string $id
  * @property string $trial_id

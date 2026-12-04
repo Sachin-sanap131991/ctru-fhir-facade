@@ -10,13 +10,9 @@ use App\Fhir\Systems;
 use App\Models\AdverseEvent;
 
 /**
- * Adverse event report → FHIR R4 AdverseEvent.
- *
- * The internal `severity: SERIOUS` is a seriousness (regulatory) flag, not a
- * clinical intensity, so it maps to AdverseEvent.seriousness. FHIR severity
- * (mild / moderate / severe) is left empty because the source does not record it.
- *
- * @see https://hl7.org/fhir/R4/adverseevent.html
+ * Source "severity: SERIOUS" is really seriousness (regulatory), not clinical
+ * severity, so it goes to AdverseEvent.seriousness. FHIR severity stays empty -
+ * we don't have mild/moderate/severe in the source.
  */
 final class AdverseEventMapper
 {

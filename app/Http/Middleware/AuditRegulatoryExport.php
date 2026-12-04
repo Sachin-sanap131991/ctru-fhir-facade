@@ -11,17 +11,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
- * Audit interceptor for outgoing regulatory exports (CTRI, CDSCO).
+ * Audit for CTRI/CDSCO exports, e.g. ->middleware('audit.regulatory:ctri.export')
  *
- * Usage in routes: ->middleware('audit.regulatory:ctri.export')
- *
- * Before the export: rejects callers that do not identify themselves.
- * After the export:  hashes the exact response body, appends an audit entry, and
- * returns the hash in `X-Payload-SHA256` so the receiver can verify integrity.
+ * Caller must identify itself. The response body is hashed and logged, and the
+ * hash is sent back in X-Payload-SHA256 so the other side can check it too.
  */
 final readonly class AuditRegulatoryExport
 {
-    /** Restricts identities to a safe charset so they cannot inject into logs. */
+    // keep it to a safe charset - no newlines etc. ending up in the logs
     private const CALLER_PATTERN = '/^[A-Za-z0-9._:@-]{1,128}$/';
 
     public function __construct(private AuditTrail $auditTrail) {}

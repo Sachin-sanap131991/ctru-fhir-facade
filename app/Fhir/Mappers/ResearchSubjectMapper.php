@@ -10,14 +10,8 @@ use App\Fhir\Terminology\SubjectStatus;
 use App\Models\TrialSubject;
 
 /**
- * Trial participant → FHIR R4 ResearchSubject.
- *
- * Allow-list by construction: this class reads only the fields it names, and
- * the subject it receives was loaded through TrialSubject::scopeShareable().
- * The screening code is used both as the resource id and as the identifier,
- * so the pseudonym is the participant's single external identity.
- *
- * @see https://hl7.org/fhir/R4/researchsubject.html
+ * Screening code is used as both id and identifier - it's the only identity
+ * of a participant that goes out. Expects subjects loaded via shareable().
  */
 final class ResearchSubjectMapper
 {

@@ -6,12 +6,6 @@ namespace App\Http\Responses;
 
 use Illuminate\Http\JsonResponse;
 
-/**
- * JSON response with the FHIR media type.
- *
- * Slashes are not escaped so URLs and references stay readable, and zero
- * fractions are kept so decimals such as 24.0 stay decimals.
- */
 final class FhirResponse extends JsonResponse
 {
     public const CONTENT_TYPE = 'application/fhir+json; charset=utf-8';

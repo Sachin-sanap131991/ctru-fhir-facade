@@ -8,13 +8,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
-/**
- * Loads the CRMS fixture file (database/seeders/data/crms_seed.json) as-is.
- * Idempotent (insertOrIgnore), so it is safe to run on every container start.
- *
- * The seed mirrors the hospital's internal store, so every column is imported,
- * including the direct identifier. Filtering happens at the facade, not here.
- */
+// Loads data/crms_seed.json. insertOrIgnore so it's safe to re-run on every
+// container start.
 final class DatabaseSeeder extends Seeder
 {
     public function run(): void

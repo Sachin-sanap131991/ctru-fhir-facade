@@ -7,9 +7,7 @@ namespace App\Fhir\Terminology;
 use App\Exceptions\UnmappableValueException;
 
 /**
- * Internal trial status → FHIR R4 ResearchStudy.status (required binding).
- *
- * R4 has no "recruiting" code: a study that is open and enrolling is `active`.
+ * R4 has no "recruiting" status, closest is "active".
  *
  * @see https://hl7.org/fhir/R4/valueset-research-study-status.html
  */

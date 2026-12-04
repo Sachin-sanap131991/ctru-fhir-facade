@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'audit.regulatory' => AuditRegulatoryExport::class,
         ]);
 
-        // Audit wraps model binding so failed exports (e.g. unknown study) are logged too.
+        // run audit before route binding, otherwise a 404 export never gets logged
         $middleware->prependToPriorityList(
             before: SubstituteBindings::class,
             prepend: AuditRegulatoryExport::class,

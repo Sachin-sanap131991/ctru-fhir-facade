@@ -7,8 +7,6 @@ namespace App\Fhir\Terminology;
 use App\Exceptions\UnmappableValueException;
 
 /**
- * Internal subject status → FHIR R4 ResearchSubject.status (required binding).
- *
  * @see https://hl7.org/fhir/R4/valueset-research-subject-status.html
  */
 enum SubjectStatus: string

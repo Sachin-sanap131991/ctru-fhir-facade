@@ -10,9 +10,6 @@ use Illuminate\Support\ServiceProvider;
 
 final class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Inject configuration into services so they stay plain, testable classes.
-     */
     public function register(): void
     {
         $this->app->when(Bundles::class)

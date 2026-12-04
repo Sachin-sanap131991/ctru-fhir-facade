@@ -7,10 +7,7 @@ namespace App\Listeners;
 use App\Events\SaeEscalationRequired;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Writes the escalation alert to the dedicated `escalation` log channel
- * (storage/logs/escalation.log), separate from application noise.
- */
+// Goes to its own log file (storage/logs/escalation-*.log) so it doesn't get lost.
 final class WriteEscalationAlert
 {
     public function handle(SaeEscalationRequired $event): void

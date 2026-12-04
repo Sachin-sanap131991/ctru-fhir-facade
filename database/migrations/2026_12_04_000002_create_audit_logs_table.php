@@ -7,13 +7,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Append-only, hash-chained audit trail for regulatory exports.
- *
- * Immutability is enforced twice: the Eloquent model refuses updates/deletes, and
- * database triggers reject UPDATE/DELETE even from raw SQL. The hash chain then
- * makes any change that bypasses both (e.g. editing the file) detectable.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -31,8 +24,8 @@ return new class extends Migration
             $table->char('entry_hash', 64)->unique();
         });
 
-        // Triggers are written for SQLite, the store this service ships with.
-        // A PostgreSQL deployment would use an equivalent plpgsql trigger.
+        // Append-only at DB level too, so raw SQL can't edit history either.
+        // SQLite syntax - Postgres would need a plpgsql trigger instead.
         if (DB::getDriverName() === 'sqlite') {
             DB::unprepared(<<<'SQL'
                 CREATE TRIGGER audit_logs_block_update BEFORE UPDATE ON audit_logs

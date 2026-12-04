@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 namespace App\Fhir;
 
-/**
- * Builders for FHIR Reference datatypes.
- */
 final class References
 {
     /**
-     * A literal reference to a resource served by this facade, e.g. "ResearchStudy/trial-001".
-     *
      * @return array{reference: string}
      */
     public static function to(string $resourceType, string $id): array
@@ -20,12 +15,9 @@ final class References
     }
 
     /**
-     * A logical (identifier-only) reference to the trial participant.
-     *
-     * R4 requires ResearchSubject.individual and AdverseEvent.subject to point at a
-     * Patient, but a Patient resource would carry exactly the demographics we must
-     * not share. A logical reference satisfies the element without exposing any
-     * Patient record: the pseudonymous screening code is the only identity sent.
+     * R4 wants a Patient for ResearchSubject.individual / AdverseEvent.subject, but we
+     * don't expose Patient at all. So this is an identifier-only (logical) reference
+     * using the screening code.
      *
      * @return array{type: string, identifier: array{system: string, value: string}}
      */

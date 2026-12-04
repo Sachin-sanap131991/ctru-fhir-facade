@@ -43,21 +43,76 @@ mapper classes, because PHP has no mature FHIR library comparable to HAPI.
 
 ## 1. Run it
 
-### Option A: Docker (no PHP needed)
+### Option A: Docker (no PHP needed, works on Windows, macOS and Linux)
+
+**1. Install Docker**
+
+| OS | What to install |
+|---|---|
+| Windows 10/11 | [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Keep the default "Use WSL 2" option; restart if the installer asks. |
+| macOS | [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/) (pick Apple Silicon or Intel). |
+| Linux | [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin. |
+
+Start Docker Desktop and wait until it says **Engine running** (whale icon steady).
+Check it from a **new** terminal (PowerShell on Windows, Terminal on macOS):
+
+```bash
+docker --version
+docker compose version
+```
+
+**2. Get the code**
+
+```bash
+git clone https://github.com/Sachin-sanap131991/ctru-fhir-facade.git
+cd ctru-fhir-facade
+```
+
+No Git? Download the ZIP from the green **Code** button on GitHub, unzip it, and open a terminal in that folder.
+
+**3. Start it**
 
 ```bash
 docker compose up --build
 ```
 
-The API is then available at `http://localhost:8000/fhir`. On start the container creates the SQLite
-database, runs the migrations and loads the seed file. Both steps are idempotent, so restarts keep
-the audit trail.
+The first build takes a few minutes. It is ready when the log shows `Server running on [http://0.0.0.0:8000]`.
+On start the container creates the SQLite database, runs the migrations and loads the seed file.
+Both steps are idempotent, so restarts keep the audit trail.
 
-Run the test suite inside the container:
+**4. Use it**
+
+- Open **http://localhost:8000/docs** in a browser: overview, API console and audit log.
+- The FHIR API itself is at `http://localhost:8000/fhir`.
+
+**5. Run the tests** (in a second terminal, same folder)
 
 ```bash
 docker compose run --rm fhir-facade php artisan test
 ```
+
+Expected result: `Tests: 44 passed`. Tests use an in-memory database, so they never touch the running app's data.
+
+**Everyday commands**
+
+| Task | Command |
+|---|---|
+| Run in the background | `docker compose up -d` |
+| See the logs | `docker compose logs -f` |
+| Check the audit hash chain | `docker compose exec fhir-facade php artisan audit:verify` |
+| Read SAE escalation alerts | `docker compose exec fhir-facade sh -c "cat storage/logs/escalation-*.log"` |
+| Stop (data is kept) | `docker compose down` |
+| Stop and wipe all data | `docker compose down -v` |
+
+**Troubleshooting**
+
+- *`docker` is not recognized / command not found*: Docker Desktop is not running, or the terminal was
+  opened before it was installed. Start Docker Desktop and open a new terminal.
+- *Port 8000 is already in use*: stop whatever uses it, or change the left number in `docker-compose.yml`
+  (`"8080:8000"`) and open `http://localhost:8080/docs` instead.
+- *Windows: WSL 2 error on first start*: run `wsl --update` in an admin PowerShell, then restart Docker Desktop.
+- Windows line endings are handled: `.gitattributes` keeps shell scripts LF, and the image strips any `\r`
+  from the startup script anyway.
 
 ### Option B: Local PHP
 

@@ -11,7 +11,9 @@ COPY composer.json composer.lock ./
 RUN composer install --no-interaction --prefer-dist --no-scripts --no-autoloader
 
 COPY . .
+# Strip Windows line endings from the startup script in case an editor added them.
 RUN composer dump-autoload --optimize \
+    && sed -i 's/\r$//' docker/entrypoint.sh \
     && chmod +x docker/entrypoint.sh
 
 EXPOSE 8000

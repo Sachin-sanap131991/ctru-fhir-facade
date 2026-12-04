@@ -1,5 +1,10 @@
 # CTRU FHIR Facade
 
+[![tests](https://github.com/Sachin-sanap131991/ctru-fhir-facade/actions/workflows/tests.yml/badge.svg)](https://github.com/Sachin-sanap131991/ctru-fhir-facade/actions/workflows/tests.yml)
+![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777bb4)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-ff2d20)
+![FHIR R4](https://img.shields.io/badge/HL7%20FHIR-R4-e8502a)
+
 An HL7 **FHIR R4** interoperability layer for the CTRU Clinical Trial portal (CHAKRA project).
 It reads the internal CRMS records and serves them as standard FHIR resources. It also provides
 regulatory adaptors for **CTRI** (registry sync) and **CDSCO** (24-hour SAE reporting), and keeps
@@ -7,6 +12,32 @@ a tamper-evident audit trail of every regulatory export.
 
 Built with PHP 8.4+, Laravel 13, SQLite and PHPUnit. FHIR JSON is produced by small, hand-written
 mapper classes, because PHP has no mature FHIR library comparable to HAPI.
+
+![Overview: each serious adverse event's reporting delay against the 24-hour CDSCO limit](docs/screenshots/overview.png)
+
+### At a glance
+
+| Requirement | How it is met |
+|---|---|
+| FHIR R4 reads | `ResearchStudy/{id}`, `ResearchSubject?study={id}` (searchset Bundle), `AdverseEvent/{id}` |
+| DPDP privacy | Allow-list query scope: `hospital_patient_id`, gender and birth year are never loaded; subjects are identified only by screening code |
+| CTRI export | `ResearchStudy/{id}/$export-ctri` returns a transaction Bundle: study, phase, ethics approval, per-site enrollment |
+| CDSCO 24h rule | `AdverseEvent/$report-cdsco` recomputes latency, flags `LATE_DISPATCH` over 24 h and writes an escalation alert |
+| Audit trail | Middleware logs timestamp, caller, action and the SHA-256 of every export in a hash-chained, append-only table |
+| Errors | Every `/fhir` error is a FHIR `OperationOutcome` (404, 400, 401, 405) |
+| Tests | 44 PHPUnit tests, run on every push by GitHub Actions |
+| Run | `docker compose up` or `composer setup && php artisan serve`, then open `/docs` |
+
+<table>
+<tr>
+<td><img src="docs/screenshots/console.png" alt="API console: a late SAE report with its hash headers"></td>
+<td><img src="docs/screenshots/audit-log.png" alt="Audit log with a verified hash chain"></td>
+</tr>
+<tr>
+<td align="center">Try the API: real requests, plain-English summary</td>
+<td align="center">Audit log: hash chain re-verified live</td>
+</tr>
+</table>
 
 ---
 
@@ -283,6 +314,7 @@ check integrity on their side.
 ## 8. Tests
 
 `php artisan test` runs 44 tests (227 assertions) against an in-memory SQLite database seeded from the fixture.
+GitHub Actions runs Pint and the full suite on every push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 | Required test | Where |
 |---|---|

@@ -35,19 +35,25 @@ Requirements: PHP ≥ 8.4.1 with `pdo_sqlite`, and Composer.
 ```bash
 composer setup            # install, .env, app key, SQLite file, migrate + seed
 php artisan serve         # http://localhost:8000
-php artisan test          # 44 tests
+php artisan test          # 45 tests
 composer lint             # Laravel Pint style check
 ```
 
 Seed data lives in [`database/seeders/data/crms_seed.json`](database/seeders/data/crms_seed.json).
 Reset with `php artisan migrate:fresh --seed`.
 
-### API docs (Swagger UI)
+### API console
 
-Open **http://localhost:8000/docs** in a browser. You get every endpoint with examples taken from
-the seed data, and a *Try it out* button that calls the running server. The spec is a hand-written
-OpenAPI 3 file, [`resources/openapi.yaml`](resources/openapi.yaml), also served at `/docs/openapi.yaml`.
-Swagger UI loads from the unpkg CDN, so the page needs internet access.
+Open **http://localhost:8000/docs** in a browser. The page shows:
+
+- an overview: the trials, and each SAE's reporting delay drawn against the 24-hour limit;
+- a console where you pick an endpoint, edit the inputs and send real requests to the running
+  server. It shows the status, the `X-Payload-SHA256` and `X-Audit-Entry` headers, and the
+  formatted FHIR JSON.
+
+The overview uses the SAE clock directly, so opening the page writes nothing to the audit log.
+A standard Swagger UI over the hand-written OpenAPI spec ([`resources/openapi.yaml`](resources/openapi.yaml))
+is at `/docs/swagger`. Fonts and Swagger UI load from CDNs, so the page needs internet access.
 
 ---
 
@@ -274,7 +280,7 @@ check integrity on their side.
 
 ## 8. Tests
 
-`php artisan test` runs 44 tests (221 assertions) against an in-memory SQLite database seeded from the fixture.
+`php artisan test` runs 45 tests (226 assertions) against an in-memory SQLite database seeded from the fixture.
 
 | Required test | Where |
 |---|---|
@@ -284,7 +290,7 @@ check integrity on their side.
 
 The suite also covers the audit trail (payload hash, chain, forgery detection, blocked
 updates/deletes, missing caller → 401), the resource shapes in `FhirResourceTest`, and the
-docs page in `ApiDocsTest`.
+docs pages in `ApiDocsTest`.
 
 ---
 

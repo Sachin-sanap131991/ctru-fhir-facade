@@ -3,107 +3,115 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CTRU FHIR Facade · API</title>
-    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+    <title>CTRU FHIR Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="{{ asset('css/docs.css') }}">
 </head>
 <body>
 
-<header class="hero">
-    <div class="wrap">
-        <p class="eyebrow">CHAKRA · Clinical Trial Research Unit</p>
-        <h1>CTRU FHIR Facade</h1>
-        <p class="lede">
-            Internal clinical-trial records served as HL7 FHIR R4, with CTRI and CDSCO
-            adaptors and a tamper-evident audit trail.
-        </p>
-        <ul class="badges">
-            <li>FHIR R4</li>
-            <li>application/fhir+json</li>
-            <li>DPDP Act 2023</li>
-            <li>NDCT Rules 2019</li>
-        </ul>
+<header class="band top">
+    <div class="brand">
+        <span class="mark">CTRU</span>
+        <span>FHIR R4 facade · CHAKRA</span>
     </div>
+    <nav>
+        <a href="#console">Console</a>
+        <a href="{{ route('docs.swagger') }}">OpenAPI</a>
+        <a href="{{ route('docs.spec') }}">openapi.yaml</a>
+    </nav>
 </header>
 
-<main class="wrap">
-    <section class="cards">
-        <a class="card" href="#/Read/get_ResearchStudy__id_">
-            <span class="tag read">Read</span>
-            <h2>Research studies</h2>
-            <p>Trials as <code>ResearchStudy</code>, subjects as a searchset <code>Bundle</code>, and adverse events.</p>
-        </a>
-        <a class="card" href="#/Read/get_ResearchSubject">
-            <span class="tag privacy">Privacy</span>
-            <h2>Pseudonymised subjects</h2>
-            <p>Only the screening code leaves the system. Hospital MRNs, gender and birth year never do.</p>
-        </a>
-        <a class="card" href="#/Regulatory/get_ResearchStudy__id___export_ctri">
-            <span class="tag reg">CTRI</span>
-            <h2>Registry export</h2>
-            <p>Transaction <code>Bundle</code> with phase, ethics approval and per-site enrollment.</p>
-        </a>
-        <a class="card" href="#/Regulatory/post_AdverseEvent__report_cdsco">
-            <span class="tag reg">CDSCO</span>
-            <h2>24-hour SAE clock</h2>
-            <p>Computes the reporting delay. Over 24 h gives <code>LATE_DISPATCH</code> and an escalation alert.</p>
-        </a>
-        <div class="card static">
-            <span class="tag audit">Audit</span>
-            <h2>Hash-chained log</h2>
-            <p>Every export logs caller, action and the SHA-256 of the payload. Check it with <code>php artisan audit:verify</code>.</p>
-        </div>
-    </section>
+<section class="band hero">
+    <div class="headline">
+        <h1>{{ $lateCount }} of {{ $saes->count() }} serious adverse events missed the {{ $window }}-hour CDSCO window</h1>
+        <p>Computed from occurred and reported timestamps in the seed data. Late or unprovable events are escalated and every regulatory export is hash-logged.</p>
+    </div>
+    <dl class="figures">
+        <div><dt>Trials</dt><dd>{{ $trials->count() }}</dd></div>
+        <div><dt>Subjects</dt><dd>{{ $trials->sum('subjects_count') }}</dd></div>
+        <div><dt>SAEs</dt><dd>{{ $saes->count() }}</dd></div>
+        <div class="alert"><dt>Late</dt><dd>{{ $lateCount }}</dd></div>
+    </dl>
 
-    <section class="howto">
-        <div>
-            <h3>Try it</h3>
-            <ol>
-                <li>Open an endpoint below and click <b>Try it out</b>.</li>
-                <li>Use the seed ids <code>trial-001</code>, <code>trial-002</code>, <code>ae-901</code>, <code>ae-902</code>.</li>
-                <li>Regulatory calls need an <code>X-Caller-Id</code> header (any name, e.g. <code>reviewer</code>).</li>
-            </ol>
+    <div class="clock" aria-label="Reporting delay per serious adverse event">
+        <div class="axis">
+            @for ($h = 0; $h <= $axisHours; $h += 12)
+                <span style="left: {{ $h / $axisHours * 100 }}%">{{ $h }} h</span>
+            @endfor
+            <i class="limit" style="left: {{ $window / $axisHours * 100 }}%"><b>{{ $window }} h limit</b></i>
         </div>
-        <div>
-            <h3>Expected results</h3>
-            <table>
-                <tr><td><code>ae-901</code></td><td>5.75 h</td><td><span class="pill ok">COMPLIANT_WITHIN_24H</span></td></tr>
-                <tr><td><code>ae-902</code></td><td>51.75 h</td><td><span class="pill late">LATE_DISPATCH</span></td></tr>
-                <tr><td><code>trial-999</code></td><td>404</td><td><span class="pill muted">OperationOutcome</span></td></tr>
-            </table>
+        @foreach ($saes as $event)
+            @php($a = $event['assessment'])
+            @php($isLate = $a->status->requiresEscalation())
+            <div class="row">
+                <div class="who">
+                    <b>{{ $event['id'] }}</b>
+                    <small>{{ $event['subject'] }} · {{ $event['description'] }}</small>
+                </div>
+                <div class="track">
+                    <div class="bar {{ $isLate ? 'late' : 'ok' }}" style="width: {{ $a->latencyHours() / $axisHours * 100 }}%"></div>
+                </div>
+                <div class="val {{ $isLate ? 'late' : 'ok' }}">
+                    {{ number_format($a->latencyHours(), 2) }} h
+                    <small>{{ $a->status->value }}</small>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</section>
+
+<section class="band studies">
+    @foreach ($trials as $trial)
+        <article>
+            <code>{{ $trial->id }}</code>
+            <h2>{{ $trial->protocol_title }}</h2>
+            <p>{{ $trial->phase }} · {{ ucfirst($trial->status) }} · {{ $trial->subjects_count }} of {{ $trial->target_enrollment }} enrolled · {{ $trial->ctri_registration_id }}</p>
+        </article>
+    @endforeach
+</section>
+
+<section class="band console" id="console">
+    <div class="console-head">
+        <h2>Try the API</h2>
+        <p>Pick an endpoint, edit the inputs and send. Calls go to this server.</p>
+    </div>
+
+    <div class="console-grid">
+        <ul class="endpoints" id="endpoints"></ul>
+
+        <div class="panel">
+            <form id="request">
+                <div class="line">
+                    <span class="method" id="method">GET</span>
+                    <code class="path" id="path"></code>
+                </div>
+                <p class="desc" id="desc"></p>
+                <div class="fields" id="fields"></div>
+                <label class="field" id="body-field" hidden>
+                    <span>Request body</span>
+                    <textarea id="body" rows="7" spellcheck="false"></textarea>
+                </label>
+                <button type="submit" id="send">Send request</button>
+            </form>
+
+            <div class="response" id="response" hidden>
+                <div class="meta">
+                    <span class="status" id="status"></span>
+                    <span id="elapsed"></span>
+                    <code id="url"></code>
+                </div>
+                <dl class="headers" id="headers"></dl>
+                <pre id="json"></pre>
+            </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <div id="swagger-ui"></div>
-</main>
-
-<footer class="wrap foot">
-    Spec: <a href="{{ route('docs.spec', absolute: false) }}">openapi.yaml</a>
+<footer class="band foot">
+    Hospital MRNs, gender and birth year never leave this service; subjects are identified only by screening code.
 </footer>
 
-<script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
-<script>
-    const ui = SwaggerUIBundle({
-        url: '{{ route('docs.spec', absolute: false) }}',
-        dom_id: '#swagger-ui',
-        deepLinking: true,
-        tryItOutEnabled: true,
-        displayRequestDuration: true,
-        defaultModelsExpandDepth: -1,
-        syntaxHighlight: { theme: 'nord' },
-    });
-
-    // Swagger only reads the #/Tag/operation hash on load, so the cards open it themselves.
-    window.addEventListener('hashchange', () => {
-        const [, tag, operationId] = location.hash.split('/');
-        if (!operationId) return;
-
-        ui.layoutActions.show(['operations', tag, operationId], true);
-        setTimeout(() => {
-            document.getElementById(`operations-${tag}-${operationId}`)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 50);
-    });
-</script>
+<script src="{{ asset('js/console.js') }}"></script>
 </body>
 </html>
